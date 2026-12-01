@@ -29,11 +29,14 @@ import (
 )
 
 type server struct {
-	cfg       config
-	backend   codexBackend
-	responses *responseStore
-	chats     *chatStore
-	slots     chan struct{}
+	// resets caches each account's banked resets for the console (resets.go).
+	resets     *resetBook
+	resetsOnce sync.Once
+	cfg        config
+	backend    codexBackend
+	responses  *responseStore
+	chats      *chatStore
+	slots      chan struct{}
 	// pool is the same account pool the backend routes through. The console
 	// needs it directly to list and manage accounts; it is nil when the backend
 	// is a test double, so callers go through accountPool.

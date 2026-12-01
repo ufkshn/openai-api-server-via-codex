@@ -276,6 +276,8 @@ func (s *server) serveUI(w http.ResponseWriter, r *http.Request) {
 		s.uiGuard(w, r, func(w http.ResponseWriter, r *http.Request) { s.uiSetEnabled(w, r, false) })
 	case path == "api/accounts/remove" && r.Method == http.MethodPost:
 		s.uiGuard(w, r, s.uiRemoveAccount)
+	case path == "api/accounts/reset" && r.Method == http.MethodPost:
+		s.uiGuard(w, r, s.uiRedeemReset)
 	default:
 		http.NotFound(w, r)
 	}
@@ -332,6 +334,7 @@ func (s *server) uiLogout(w http.ResponseWriter, r *http.Request) {
 func (s *server) uiStatus(w http.ResponseWriter, _ *http.Request) {
 	pool := s.accountPool()
 	accounts := pool.snapshot()
+	s.attachResets(accounts)
 	ready := 0
 	for _, acct := range accounts {
 		if acct["signed_in"] == true && acct["enabled"] == true && acct["cooling_until"] == nil {

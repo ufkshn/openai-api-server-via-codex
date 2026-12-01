@@ -17,6 +17,9 @@ func newUITestServer(t *testing.T, apiKey string) (*server, string) {
 	cfg := defaultConfig()
 	cfg.APIKey = apiKey
 	cfg.AuthJSON = filepath.Join(dir, "auth.json")
+	// Nothing listens here: the status's reset lookup fails at once instead of
+	// reaching ChatGPT.
+	cfg.BackendURL = "http://127.0.0.1:1/backend-api/codex"
 	return &server{
 		cfg:      cfg,
 		sessions: newUISessions(),
