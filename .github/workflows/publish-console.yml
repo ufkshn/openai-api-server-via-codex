@@ -16,12 +16,12 @@ on:
       platforms:
         description: Target platforms to build
         required: false
-        default: linux/amd64
+        default: linux/amd64,linux/arm64
         type: choice
         options:
+          - linux/amd64,linux/arm64
           - linux/amd64
           - linux/arm64
-          - linux/amd64,linux/arm64
   push:
     branches:
       - main
@@ -57,7 +57,7 @@ jobs:
       # server cross-compiles without it, but the runtime-ui stage runs apt and
       # npm in the target arch, so those need emulation.
       - name: Set up QEMU
-        if: contains(inputs.platforms || 'linux/amd64', 'arm64')
+        if: contains(inputs.platforms || 'linux/amd64,linux/arm64', 'arm64')
         uses: docker/setup-qemu-action@v4.4.0
 
       - name: Set up Docker Buildx
@@ -98,7 +98,9 @@ jobs:
         with:
           context: .
           target: runtime-ui
-          platforms: ${{ inputs.platforms || 'linux/amd64' }}
+          # Both by default: the host that pulls `latest` moves to Graviton (arm64), and each host takes its own
+          # platform from the same tag.
+          platforms: ${{ inputs.platforms || 'linux/amd64,linux/arm64' }}
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
